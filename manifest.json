@@ -1,0 +1,25 @@
+{
+  "name": "我的健康追蹤日誌",
+  "short_name": "健康日誌",
+  "description": "個人健康追蹤、保健食品打卡、週報生成",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ede4d2",
+  "theme_color": "#c9a960",
+  "orientation": "portrait",
+  "lang": "zh-TW",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

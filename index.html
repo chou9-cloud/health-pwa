@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>周周健康日誌</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="健康日誌">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ede4d2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Nordic sand & mist */
+  --bg-base:  #ede4d2;
+  --text:     #4a4842;
+  --text2:    #6a675e;
+  --muted:    #8f8c82;
+  --dim:      #b5b2a8;
+
+  /* misty glass */
+  --glass:        rgba(249,244,241,.55);
+  --glass-heavy:  rgba(249,244,241,.68);
+  --glass-input:  rgba(255,252,248,.6);
+  --glass-border: rgba(255,255,255,.75);
+
+  /* Nordic accents */
+  --sand:    #e2c890;
+  --sand-d:  #c9a960;
+  --sage:    #a7a8a1;
+  --blue:    #b9c3cd;
+  --blue-d:  #8fa0b2;
+  --cream:   #f9f4f1;
+  --ok:      #94a888;
+  --warn:    #c9a960;
+  --danger:  #c08878;
+  --accent:  #8fa0b2;
+  --green:   #94a888;
+  --teal:    #8fa0b2;
+  --pink:    #d4b8a8;
+  --orange:  #d4b078;
+  --violet:  #a8a0b8;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Outfit',-apple-system,'Noto Sans TC',sans-serif;
+  background:var(--bg-base);
+  color:var(--text);font-size:15px;
+  display:flex;flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+  position:relative;
+}
+
+/* ═══ ENCHANTED GARDEN BACKGROUND ═══ */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 55% 45% at 20% 8%,  rgba(249,244,241,.8), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 85% 18%, rgba(226,200,144,.35), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 80% 88%, rgba(185,195,205,.4), transparent 65%),
+    radial-gradient(ellipse 50% 42% at 10% 80%, rgba(167,168,161,.3), transparent 65%),
+    linear-gradient(160deg, #f4ede0 0%, #ede4d2 45%, #e8dfd0 100%);
+  animation:gardenBreathe 18s ease-in-out infinite alternate;
+}
+@keyframes gardenBreathe{
+  0%{opacity:.92}
+  100%{opacity:1}
+}
+}
+/* bokeh sparkles */
+body::after{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+}
+}
+
+/* ═══ TOP BAR — dark glass ═══ */
+.topbar{
+  position:relative;z-index:10;
+  background:var(--glass-heavy);
+  backdrop-filter:blur(26px) saturate(1.6);
+  -webkit-backdrop-filter:blur(26px) saturate(1.6);
+  border-bottom:1px solid var(--glass-border);
+  padding:14px 18px 12px;
+  padding-top:max(14px,env(safe-area-inset-top));
+  flex-shrink:0;
+}
+.topbar-inner{display:flex;align-items:flex-end;justify-content:space-between}
+.app-title{font-size:1rem;font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.app-title span{
+  font-weight:400;
+  background:linear-gradient(120deg,var(--sand-d),var(--blue-d));
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.date-label{font-size:.65rem;color:var(--muted);font-family:'Space Grotesk',monospace;letter-spacing:.03em}
+
+/* ═══ TAB BAR ═══ */
+.tabbar{
+  position:relative;z-index:10;
+  background:var(--glass);
+  backdrop-filter:blur(22px) saturate(1.5);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);
+  border-bottom:1px solid var(--glass-border);
+  display:flex;overflow-x:auto;flex-shrink:0;scrollbar-width:none;
+}
+.tabbar::-webkit-scrollbar{display:none}
+.tab-btn{
+  flex-shrink:0;padding:10px 15px;
+  font-size:.72rem;font-weight:500;font-family:'Outfit',sans-serif;
+  color:var(--muted);border:none;background:none;cursor:pointer;
+  border-bottom:2px solid transparent;white-space:nowrap;
+  transition:color .2s,border-color .2s;
+}
+.tab-btn.on{
+  color:var(--blue-d);
+  border-bottom:2px solid var(--blue-d);
+}
+.tab-btn:hover:not(.on){color:var(--text2)}
+
+/* ═══ SCROLL ═══ */
+.scroll{position:relative;z-index:1;flex:1;overflow-y:auto;padding:16px 16px 100px;overscroll-behavior:contain}
+.scroll::-webkit-scrollbar{width:0}
+
+/* ═══ PANELS ═══ */
+.panel{display:none}.panel.on{display:block;animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ DARK LIQUID GLASS CARDS ═══ */
+.card{
+  position:relative;
+  background:var(--glass);
+  backdrop-filter:blur(24px) saturate(1.6);
+  -webkit-backdrop-filter:blur(24px) saturate(1.6);
+  border-radius:22px;
+  padding:18px;margin-bottom:12px;
+  border:1px solid var(--glass-border);
+  box-shadow:
+    0 6px 24px rgba(143,140,130,.16),
+    inset 0 1px 0 rgba(255,255,255,.85);
+  transition:transform .3s cubic-bezier(.34,1.4,.64,1),box-shadow .3s,border-color .3s;
+}
+.card::before{
+  content:'';position:absolute;inset:0;border-radius:22px;
+  padding:1px;pointer-events:none;
+  background:linear-gradient(135deg,
+    rgba(255,255,255,.95) 0%,
+    rgba(226,200,144,.4) 35%,
+    rgba(185,195,205,.4) 70%,
+    rgba(255,255,255,.85) 100%);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+}
+.card:hover{
+  transform:translateY(-2px);
+  border-color:rgba(255,255,255,.75);
+  box-shadow:0 12px 36px rgba(143,140,130,.22),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.card-head{display:flex;align-items:center;gap:9px;margin-bottom:16px}
+.card-head h2{font-size:.68rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.pip{width:6px;height:6px;border-radius:50%;flex-shrink:0;box-shadow:0 0 8px currentColor}
+
+/* ═══ FORMS ═══ */
+.row{display:grid;gap:8px;margin-bottom:8px}
+.row.c2{grid-template-columns:1fr 1fr}
+.row.c3{grid-template-columns:1fr 1fr 1fr}
+.field{position:relative}
+.field input,.field select,.field textarea{
+  width:100%;
+  background:var(--glass-input);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.7);
+  border-radius:13px;padding:11px 13px;
+  color:var(--text);font-size:.875rem;font-family:'Outfit',sans-serif;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s,background .2s;
+  -webkit-appearance:none;appearance:none;
+  box-shadow:inset 0 1px 3px rgba(143,140,130,.1);
+}
+.field select option{background:#f9f4f1;color:var(--text)}
+.field input::placeholder,.field textarea::placeholder{color:var(--dim)}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:rgba(143,160,178,.6);
+  background:rgba(255,255,255,.85);
+  box-shadow:0 0 0 3px rgba(143,160,178,.14);
+}
+.field textarea{resize:vertical;min-height:64px}
+.unit{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:.65rem;color:var(--dim);pointer-events:none;font-family:'Space Grotesk',monospace}
+.label{font-size:.65rem;font-weight:500;color:var(--muted);margin-bottom:5px;display:block}
+
+/* ═══ BUTTONS ═══ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:11px 18px;border-radius:13px;border:none;
+  font-size:.82rem;font-family:'Outfit',sans-serif;font-weight:600;
+  cursor:pointer;transition:all .25s cubic-bezier(.34,1.4,.64,1);
+  letter-spacing:-.01em;
+}
+.btn-p{
+  background:linear-gradient(135deg,var(--sand) 0%,var(--sand-d) 100%);
+  color:#fff;
+  box-shadow:0 4px 16px rgba(201,169,96,.35),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.btn-p:hover{
+  transform:translateY(-1.5px);
+  box-shadow:0 8px 24px rgba(201,169,96,.45),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.btn-p:active{transform:translateY(0) scale(.98)}
+.btn-g{
+  background:rgba(148,168,136,.15);color:#7a8e6e;
+  border:1px solid rgba(148,168,136,.4);
+  backdrop-filter:blur(8px);
+}
+.btn-g:hover{background:rgba(148,168,136,.25)}
+.btn-o{
+  background:rgba(255,255,255,.5);
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.75);
+  color:var(--text2);
+}
+.btn-o:hover{background:rgba(255,255,255,.8);color:var(--blue-d);border-color:rgba(143,160,178,.5)}
+.btn-full{width:100%}
+.btn-sm{padding:7px 12px;font-size:.75rem;border-radius:10px}
+
+/* ═══ PROGRESS ═══ */
+.prog-wrap{margin:10px 0}
+.prog-labels{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);margin-bottom:6px}
+.prog-labels strong{color:var(--text);font-weight:600}
+.prog-bar{
+  height:6px;border-radius:6px;overflow:hidden;
+  background:rgba(255,255,255,.55);
+  box-shadow:inset 0 1px 3px rgba(143,140,130,.15);
+}
+.prog-fill{
+  height:100%;border-radius:6px;
+  transition:width .7s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 0 8px rgba(201,169,96,.3);
+}
+
+/* ═══ STATS ═══ */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat-box{
+  background:var(--glass);
+  backdrop-filter:blur(18px) saturate(1.5);
+  border:1px solid var(--glass-border);
+  border-radius:16px;padding:14px 10px;text-align:center;
+  transition:transform .25s cubic-bezier(.34,1.4,.64,1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+}
+.stat-box:hover{transform:translateY(-2px)}
+.stat-num{
+  font-size:1.4rem;font-weight:700;font-family:'Space Grotesk',monospace;
+  background:linear-gradient(120deg,var(--sand-d),var(--blue-d));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.stat-lbl{font-size:.58rem;color:var(--muted);margin-top:3px;letter-spacing:.04em;text-transform:uppercase;font-weight:500}
+
+/* ═══ SUPPLEMENT CHECKLIST ═══ */
+.sup-slot{margin-bottom:14px}
+.slot-head{
+  font-size:.62rem;font-weight:600;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.08em;
+  padding:7px 12px;border-radius:10px;margin-bottom:7px;
+  background:rgba(255,255,255,.45);
+  backdrop-filter:blur(8px);
+  border-left:2.5px solid var(--dim);
+  font-family:'Space Grotesk',monospace;
+}
+.slot-head.morning{border-left-color:var(--sand-d);color:var(--sand-d)}
+.slot-head.noon{border-left-color:#94a888;color:#7a8e6e}
+.slot-head.dinner{border-left-color:var(--sage);color:var(--muted)}
+.slot-head.night{border-left-color:var(--blue-d);color:var(--blue-d)}
+
+.sup-item{
+  display:flex;align-items:center;gap:12px;
+  background:rgba(255,255,255,.4);
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.6);
+  border-radius:15px;padding:12px 14px;margin-bottom:6px;
+  cursor:pointer;user-select:none;
+  transition:all .25s cubic-bezier(.34,1.4,.64,1);
+}
+.sup-item:hover{
+  background:rgba(255,255,255,.6);
+  border-color:rgba(255,255,255,.8);
+  transform:translateX(2px);
+}
+.sup-item:active{transform:scale(.99)}
+.sup-item.checked{
+  background:rgba(148,168,136,.16);
+  border-color:rgba(148,168,136,.5);
+  box-shadow:0 0 14px rgba(148,168,136,.15);
+}
+.chk{
+  width:20px;height:20px;border-radius:7px;
+  border:1.5px solid rgba(143,140,130,.4);background:rgba(255,255,255,.7);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all .25s cubic-bezier(.34,1.6,.64,1);
+  font-size:.72rem;color:transparent;
+}
+.sup-item.checked .chk{
+  background:linear-gradient(135deg,#a8bc9a,#8aa07e);
+  border-color:transparent;color:#fff;transform:scale(1.08);
+  box-shadow:0 0 8px rgba(148,168,136,.4);
+}
+.sup-info{flex:1;min-width:0}
+.sup-name{font-size:.82rem;font-weight:500;line-height:1.35;color:var(--text)}
+.sup-desc{font-size:.63rem;color:var(--muted);margin-top:2px;line-height:1.5}
+.sup-badge{
+  font-size:.58rem;padding:3px 9px;border-radius:20px;border:1px solid;
+  flex-shrink:0;white-space:nowrap;font-family:'Space Grotesk',monospace;
+}
+.b-have{border-color:rgba(143,140,130,.35);color:var(--muted);background:rgba(255,255,255,.4)}
+.b-warn{border-color:rgba(201,169,96,.5);color:#a8884a;background:rgba(249,240,220,.6)}
+
+/* ═══ WATER BTNS ═══ */
+.water-btns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.w-btn{
+  background:rgba(255,255,255,.45);
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.7);
+  border-radius:11px;padding:8px 14px;
+  font-size:.75rem;font-family:'Space Grotesk',monospace;
+  color:var(--text2);cursor:pointer;
+  transition:all .25s cubic-bezier(.34,1.4,.64,1);
+}
+.w-btn:hover{
+  background:rgba(143,160,178,.15);
+  border-color:rgba(143,160,178,.5);
+  color:var(--blue-d);transform:translateY(-1.5px);
+  box-shadow:0 4px 12px rgba(143,160,178,.2);
+}
+.w-btn:active{transform:scale(.96)}
+
+/* ═══ LOG ITEMS ═══ */
+.log-item{
+  background:rgba(255,255,255,.4);
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.6);
+  border-radius:13px;padding:11px 13px;margin-bottom:6px;
+  display:flex;justify-content:space-between;align-items:flex-start;
+  transition:background .2s;
+}
+.log-item:hover{background:rgba(255,255,255,.6)}
+.log-main{font-size:.83rem;font-weight:500;line-height:1.4;color:var(--text)}
+.log-meta{font-size:.62rem;color:var(--muted);margin-top:3px;font-family:'Space Grotesk',monospace}
+.tag{
+  font-size:.6rem;padding:2px 8px;border-radius:20px;
+  background:rgba(255,255,255,.55);color:var(--muted);
+  border:1px solid rgba(255,255,255,.7);
+  display:inline-block;margin-left:4px;
+  font-family:'Space Grotesk',monospace;
+}
+.del-btn{
+  background:none;border:none;color:var(--muted);cursor:pointer;
+  font-size:.9rem;opacity:.45;padding:3px 6px;flex-shrink:0;
+  transition:all .2s;border-radius:7px;
+}
+.del-btn:hover{opacity:1;color:var(--danger);background:rgba(192,136,120,.15)}
+.edit-btn{
+  background:none;border:none;color:var(--muted);cursor:pointer;
+  font-size:.82rem;opacity:.45;padding:3px 6px;flex-shrink:0;
+  transition:all .2s;border-radius:7px;margin-right:1px;
+}
+.edit-btn:hover{opacity:1;color:var(--blue-d);background:rgba(143,160,178,.12)}
+.empty{text-align:center;color:var(--dim);padding:32px;font-size:.78rem;font-family:'Space Grotesk',monospace}
+
+/* ═══ BASELINE ═══ */
+.bline-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bline-item{
+  background:rgba(255,255,255,.42);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.62);
+  border-radius:14px;padding:13px;
+  transition:transform .25s cubic-bezier(.34,1.4,.64,1);
+}
+.bline-item:hover{transform:translateY(-2px)}
+.bline-label{font-size:.6rem;color:var(--muted);margin-bottom:4px;font-family:'Space Grotesk',monospace;letter-spacing:.03em;text-transform:uppercase}
+.bline-val{font-size:1.05rem;font-weight:600;font-family:'Space Grotesk',monospace;color:var(--text)}
+.bline-ref{font-size:.58rem;color:var(--dim);margin-top:3px;font-family:'Space Grotesk',monospace}
+.v-warn{color:var(--warn)!important}
+.v-danger{color:var(--danger)!important}
+.v-ok{color:var(--ok)!important}
+
+/* ═══ ALERT BOXES ═══ */
+.warn-box{
+  background:rgba(248,236,228,.7);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(192,136,120,.4);
+  border-radius:15px;padding:14px 16px;
+  font-size:.74rem;line-height:1.7;color:#8e5a48;margin-bottom:12px;
+}
+.info-box{
+  background:rgba(238,242,246,.7);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(143,160,178,.4);
+  border-radius:15px;padding:14px 16px;
+  font-size:.74rem;line-height:1.7;color:#5a6e82;margin-bottom:12px;
+}
+
+/* ═══ REPORT ═══ */
+.report-text{
+  background:rgba(255,255,255,.5);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.65);
+  border-radius:15px;padding:16px;
+  font-size:.75rem;line-height:1.9;white-space:pre-wrap;
+  font-family:'Space Grotesk',monospace;color:var(--text);min-height:180px;
+}
+
+/* ═══ SECTION DIVIDER ═══ */
+.sec-label{
+  font-size:.62rem;font-weight:600;color:var(--dim);text-transform:uppercase;
+  letter-spacing:.08em;margin:14px 0 8px;display:flex;align-items:center;gap:8px;
+}
+.sec-label::after{content:'';flex:1;height:1px;background:rgba(143,140,130,.25)}
+
+.data-action-row{display:flex;gap:8px;margin-bottom:8px}
+
+/* ═══ TOAST ═══ */
+#toast{
+  position:fixed;bottom:90px;left:50%;
+  transform:translateX(-50%) translateY(8px);
+  background:rgba(74,72,66,.92);
+  backdrop-filter:blur(12px);
+  color:#fff;padding:10px 22px;border-radius:30px;
+  font-size:.76rem;font-weight:600;
+  opacity:0;transition:opacity .25s,transform .25s cubic-bezier(.34,1.4,.64,1);
+  pointer-events:none;white-space:nowrap;z-index:999;
+  box-shadow:0 6px 28px rgba(0,0,0,.4);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ═══ EDIT MODAL ═══ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(74,72,66,.25);z-index:200;
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .25s;
+  backdrop-filter:blur(6px);
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:rgba(255,255,255,.85);
+  backdrop-filter:blur(30px) saturate(1.5);
+  -webkit-backdrop-filter:blur(30px) saturate(1.5);
+  border-top:1px solid rgba(255,255,255,.95);
+  border-radius:26px 26px 0 0;
+  width:100%;max-width:540px;
+  padding:24px 20px max(36px,env(safe-area-inset-bottom));
+  transform:translateY(50px);
+  transition:transform .32s cubic-bezier(.34,1.3,.64,1);
+  box-shadow:0 -8px 44px rgba(143,140,130,.25);
+}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-handle{width:36px;height:4px;background:rgba(143,140,130,.35);border-radius:2px;margin:0 auto 18px}
+.modal-title{font-size:.9rem;font-weight:600;margin-bottom:16px;color:var(--text)}
+.modal-actions{display:flex;gap:8px;margin-top:14px}
+
+/* ═══ BUTTERFLIES & FLORA ═══ */
+.botanical{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.flora{position:absolute;filter:drop-shadow(0 4px 12px rgba(143,140,130,.2))}
+.butterfly{position:absolute;filter:drop-shadow(0 0 10px currentColor)}
+.bf-1{top:8%;right:6%;width:54px;color:rgba(212,176,120,.5);animation:flutter1 8s ease-in-out infinite}
+.bf-2{top:55%;left:4%;width:42px;color:rgba(143,160,178,.45);animation:flutter2 10s ease-in-out infinite}
+.bf-3{bottom:18%;right:10%;width:36px;color:rgba(167,168,161,.5);animation:flutter3 12s ease-in-out infinite}
+.fl-1{bottom:-30px;left:-35px;width:190px;animation:floraSway 12s ease-in-out infinite alternate;transform-origin:bottom left}
+.fl-2{top:-25px;right:-40px;width:165px;animation:floraSway2 10s ease-in-out infinite alternate;transform-origin:top right}
+@keyframes flutter1{
+  0%,100%{transform:translate(0,0) rotate(-8deg)}
+  25%{transform:translate(-14px,10px) rotate(4deg)}
+  50%{transform:translate(-6px,22px) rotate(-5deg)}
+  75%{transform:translate(8px,8px) rotate(6deg)}
+}
+@keyframes flutter2{
+  0%,100%{transform:translate(0,0) rotate(6deg)}
+  30%{transform:translate(16px,-12px) rotate(-4deg)}
+  60%{transform:translate(6px,-24px) rotate(8deg)}
+}
+@keyframes flutter3{
+  0%,100%{transform:translate(0,0) rotate(-4deg)}
+  35%{transform:translate(-10px,-14px) rotate(7deg)}
+  70%{transform:translate(10px,-6px) rotate(-6deg)}
+}
+@keyframes floraSway{from{transform:rotate(-4deg)}to{transform:rotate(-1deg)}}
+@keyframes floraSway2{from{transform:rotate(14deg)}to{transform:rotate(17deg)}}
+.wing{animation:wingbeat .6s ease-in-out infinite alternate;transform-origin:center}
+@keyframes wingbeat{from{transform:scaleX(1)}to{transform:scaleX(.82)}}
+@media(prefers-reduced-motion:reduce){.butterfly,.flora,.wing,body::before,body::after{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- ═══ ENCHANTED GARDEN ELEMENTS ═══ -->
+<div class="botanical" aria-hidden="true">
+
+  <!-- Glowing flora bottom-left -->
+  <svg class="flora fl-1" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="flG1" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0%" stop-color="#e2c890"/>
+        <stop offset="55%" stop-color="#d4b078"/>
+        <stop offset="100%" stop-color="#c9a960"/>
+      </linearGradient>
+      <linearGradient id="flG2" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stop-color="#7a8470"/>
+        <stop offset="100%" stop-color="#a7a8a1"/>
+      </linearGradient>
+    </defs>
+    <path d="M60 280 Q 70 190 95 110 Q 108 70 100 30" stroke="url(#flG2)" stroke-width="3" fill="none" opacity=".7"/>
+    <path d="M100 280 Q 120 200 150 140" stroke="url(#flG2)" stroke-width="2.5" fill="none" opacity=".6"/>
+    <g opacity=".85">
+      <circle cx="100" cy="28" r="16" fill="url(#flG1)"/>
+      <circle cx="100" cy="28" r="8" fill="#fdf8ed" opacity=".9"/>
+      <ellipse cx="82" cy="42" rx="11" ry="6" transform="rotate(-35 82 42)" fill="url(#flG1)" opacity=".8"/>
+      <ellipse cx="118" cy="42" rx="11" ry="6" transform="rotate(35 118 42)" fill="url(#flG1)" opacity=".8"/>
+      <circle cx="152" cy="135" r="12" fill="url(#flG1)" opacity=".75"/>
+      <circle cx="152" cy="135" r="5.5" fill="#f5ede0" opacity=".9"/>
+    </g>
+    <g fill="url(#flG2)" opacity=".65">
+      <ellipse cx="72" cy="180" rx="22" ry="9" transform="rotate(-30 72 180)"/>
+      <ellipse cx="118" cy="210" rx="20" ry="9" transform="rotate(25 118 210)"/>
+      <ellipse cx="68" cy="235" rx="23" ry="10" transform="rotate(-22 68 235)"/>
+    </g>
+  </svg>
+
+  <!-- Glowing flora top-right -->
+  <svg class="flora fl-2" viewBox="0 0 180 240" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="flG3" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#b9c3cd"/>
+        <stop offset="60%" stop-color="#a4b0bc"/>
+        <stop offset="100%" stop-color="#8fa0b2"/>
+      </linearGradient>
+      <linearGradient id="flG4" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#a7a8a1"/>
+        <stop offset="100%" stop-color="#7a8470"/>
+      </linearGradient>
+    </defs>
+    <path d="M95 0 Q 88 80 75 150 Q 68 195 80 240" stroke="url(#flG4)" stroke-width="2.8" fill="none" opacity=".65"/>
+    <g opacity=".8">
+      <circle cx="78" cy="155" r="14" fill="url(#flG3)"/>
+      <circle cx="78" cy="155" r="6.5" fill="#f2f4f6" opacity=".9"/>
+      <ellipse cx="62" cy="168" rx="10" ry="5.5" transform="rotate(-38 62 168)" fill="url(#flG3)" opacity=".75"/>
+      <ellipse cx="94" cy="168" rx="10" ry="5.5" transform="rotate(38 94 168)" fill="url(#flG3)" opacity=".75"/>
+    </g>
+    <g fill="url(#flG4)" opacity=".6">
+      <ellipse cx="70" cy="60" rx="20" ry="8" transform="rotate(-32 70 60)"/>
+      <ellipse cx="112" cy="92" rx="19" ry="8" transform="rotate(28 112 92)"/>
+      <ellipse cx="66" cy="115" rx="20" ry="9" transform="rotate(-25 66 115)"/>
+    </g>
+  </svg>
+
+  <!-- Butterfly 1 — pink, top right -->
+  <svg class="butterfly bf-1" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bwG1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#f0dcae"/>
+        <stop offset="55%" stop-color="#e2c890"/>
+        <stop offset="100%" stop-color="#c9a960"/>
+      </linearGradient>
+    </defs>
+    <g class="wing">
+      <path d="M48 40 Q 18 8 8 18 Q 2 26 16 40 Q 4 50 12 60 Q 22 68 48 44 Z" fill="url(#bwG1)" opacity=".9"/>
+      <path d="M52 40 Q 82 8 92 18 Q 98 26 84 40 Q 96 50 88 60 Q 78 68 52 44 Z" fill="url(#bwG1)" opacity=".9"/>
+      <circle cx="24" cy="28" r="4" fill="#fff" opacity=".55"/>
+      <circle cx="76" cy="28" r="4" fill="#fff" opacity=".55"/>
+    </g>
+    <ellipse cx="50" cy="42" rx="3" ry="14" fill="#6a675e"/>
+    <path d="M47 30 Q 42 20 38 16 M53 30 Q 58 20 62 16" stroke="#6a675e" stroke-width="1.5" fill="none"/>
+  </svg>
+
+  <!-- Butterfly 2 — orange, mid left -->
+  <svg class="butterfly bf-2" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bwG2" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#d5dde6"/>
+        <stop offset="55%" stop-color="#b9c3cd"/>
+        <stop offset="100%" stop-color="#8fa0b2"/>
+      </linearGradient>
+    </defs>
+    <g class="wing" style="animation-delay:.2s">
+      <path d="M48 40 Q 18 8 8 18 Q 2 26 16 40 Q 4 50 12 60 Q 22 68 48 44 Z" fill="url(#bwG2)" opacity=".88"/>
+      <path d="M52 40 Q 82 8 92 18 Q 98 26 84 40 Q 96 50 88 60 Q 78 68 52 44 Z" fill="url(#bwG2)" opacity=".88"/>
+      <circle cx="24" cy="30" r="3.5" fill="#fff" opacity=".5"/>
+      <circle cx="76" cy="30" r="3.5" fill="#fff" opacity=".5"/>
+    </g>
+    <ellipse cx="50" cy="42" rx="3" ry="14" fill="#6a675e"/>
+    <path d="M47 30 Q 42 20 38 16 M53 30 Q 58 20 62 16" stroke="#6a675e" stroke-width="1.5" fill="none"/>
+  </svg>
+
+  <!-- Butterfly 3 — teal, bottom right -->
+  <svg class="butterfly bf-3" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bwG3" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#c8c9c2"/>
+        <stop offset="55%" stop-color="#a7a8a1"/>
+        <stop offset="100%" stop-color="#888a82"/>
+      </linearGradient>
+    </defs>
+    <g class="wing" style="animation-delay:.4s">
+      <path d="M48 40 Q 18 8 8 18 Q 2 26 16 40 Q 4 50 12 60 Q 22 68 48 44 Z" fill="url(#bwG3)" opacity=".85"/>
+      <path d="M52 40 Q 82 8 92 18 Q 98 26 84 40 Q 96 50 88 60 Q 78 68 52 44 Z" fill="url(#bwG3)" opacity=".85"/>
+      <circle cx="24" cy="30" r="3.5" fill="#fff" opacity=".5"/>
+      <circle cx="76" cy="30" r="3.5" fill="#fff" opacity=".5"/>
+    </g>
+    <ellipse cx="50" cy="42" rx="3" ry="14" fill="#6a675e"/>
+    <path d="M47 30 Q 42 20 38 16 M53 30 Q 58 20 62 16" stroke="#6a675e" stroke-width="1.5" fill="none"/>
+  </svg>
+</div>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <div class="app-title">周周<span>健康</span>日誌</div>
+      <div class="date-label" id="today-lbl"></div>
+    </div>
+  </div>
+</div>
+
+<div class="tabbar">
+  <button class="tab-btn on" onclick="go('today',this)">📝 今日</button>
+  <button class="tab-btn" onclick="go('suppl',this)">💊 保健食品</button>
+  <button class="tab-btn" onclick="go('history',this)">📊 歷史</button>
+  <button class="tab-btn" onclick="go('baseline',this)">🔬 健檢基準</button>
+  <button class="tab-btn" onclick="go('report',this)">🤖 週報</button>
+  <button class="tab-btn" onclick="go('data',this)">💾 資料</button>
+</div>
+
+<div class="scroll">
+
+<!-- ===== TODAY ===== -->
+<div id="panel-today" class="panel on">
+
+  <!-- Weight -->
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:#2a5cff"></span><h2>體重記錄</h2></div>
+    <div class="row c3">
+      <div class="field"><span class="label">體重 kg</span><input id="w-kg" type="number" step=".1" placeholder="77.4"><span class="unit">kg</span></div>
+      <div class="field"><span class="label">體脂肪 %</span><input id="w-bf" type="number" step=".1" placeholder="35.8"><span class="unit">%</span></div>
+      <div class="field"><span class="label">腹圍 cm</span><input id="w-wt" type="number" step=".1" placeholder="86.5"><span class="unit">cm</span></div>
+    </div>
+    <button class="btn btn-p btn-full" onclick="saveWeight()">記錄體重</button>
+    <div id="weight-today-list" style="margin-top:10px"></div>
+  </div>
+
+  <!-- Diet -->
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:var(--warn)"></span><h2>三餐飲食</h2></div>
+    <div class="row c2">
+      <div class="field">
+        <span class="label">餐別</span>
+        <select id="d-slot">
+          <option value="早餐">🌅 早餐</option>
+          <option value="午餐">☀️ 午餐</option>
+          <option value="晚餐">🌙 晚餐</option>
+          <option value="點心">🍎 點心</option>
+        </select>
+      </div>
+      <div class="field"><span class="label">餐點名稱</span><input id="d-name" type="text" placeholder="雞胸肉沙拉"></div>
+    </div>
+    <div class="row c2">
+      <div class="field"><span class="label">卡路里</span><input id="d-cal" type="number" step="1" placeholder="500"><span class="unit">kcal</span></div>
+      <div class="field"><span class="label">蛋白質</span><input id="d-prot" type="number" step=".1" placeholder="30"><span class="unit">g</span></div>
+    </div>
+    <button class="btn btn-p btn-full" onclick="saveDiet()">記錄飲食</button>
+    <div id="diet-summary" style="margin-top:10px"></div>
+    <div id="diet-today-list" style="margin-top:6px"></div>
+  </div>
+
+  <!-- Water -->
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:#8a8885"></span><h2>💧 喝水記錄</h2></div>
+    <div id="water-prog"></div>
+    <div class="water-btns">
+      <button class="w-btn" onclick="addWater(100)">+100ml</button>
+      <button class="w-btn" onclick="addWater(200)">+200ml</button>
+      <button class="w-btn" onclick="addWater(250)">+250ml</button>
+      <button class="w-btn" onclick="addWater(350)">+350ml</button>
+      <button class="w-btn" onclick="addWater(500)">+500ml</button>
+    </div>
+    <div class="row c2">
+      <div class="field"><input id="w-custom" type="number" step="50" placeholder="自訂 ml"><span class="unit">ml</span></div>
+      <button class="btn btn-g" onclick="addWaterCustom()">加入</button>
+    </div>
+  </div>
+
+  <!-- Exercise -->
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:#1e9e5e"></span><h2>運動記錄</h2></div>
+    <div class="row c2">
+      <div class="field"><span class="label">運動類型</span><input id="ex-name" type="text" placeholder="快走、游泳…"></div>
+      <div class="field"><span class="label">時間</span><input id="ex-min" type="number" step="1" placeholder="30"><span class="unit">分鐘</span></div>
+    </div>
+    <div class="row c2">
+      <div class="field">
+        <span class="label">強度</span>
+        <select id="ex-int">
+          <option value="低">🟢 低強度</option>
+          <option value="中" selected>🟡 中強度</option>
+          <option value="高">🔴 高強度</option>
+        </select>
+      </div>
+      <div class="field"><span class="label">消耗卡路里（選填）</span><input id="ex-cal" type="number" step="1" placeholder="200"><span class="unit">kcal</span></div>
+    </div>
+    <button class="btn btn-p btn-full" onclick="saveExercise()">記錄運動</button>
+    <div id="ex-today-list" style="margin-top:10px"></div>
+  </div>
+
+  <!-- Note -->
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:var(--dim)"></span><h2>今日備註</h2></div>
+    <div class="field"><textarea id="note-text" placeholder="身體狀況、症狀、心情…排尿灼熱感、腰痠、濕疹狀況"></textarea></div>
+    <button class="btn btn-o btn-full" onclick="saveNote()" style="margin-top:8px">儲存備註</button>
+    <div id="note-today-list" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- ===== SUPPLEMENTS ===== -->
+<div id="panel-suppl" class="panel">
+  <div class="warn-box">
+    ⚠️ <strong>蠶豆症維生素C管控</strong><br>
+    膠原蛋白粉含維C <strong>250mg</strong> + 5-HTP含維C <strong>200mg</strong> = 每日 <strong>450mg</strong>（上限500mg）<br>
+    ✅ 兩者都吃時，當天不能再額外補充任何維C食品或水果
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:#d63b2f"></span><h2>今日保健食品打卡</h2></div>
+    <div class="prog-wrap">
+      <div class="prog-labels"><span>完成度</span><strong id="sup-prog-txt">0 / 10</strong></div>
+      <div class="prog-bar"><div class="prog-fill" id="sup-prog-bar" style="width:0%;background:#1e9e5e"></div></div>
+    </div>
+
+    <!-- 早餐 -->
+    <div class="sup-slot">
+      <div class="slot-head morning">🌅 早餐時（隨餐，脂溶性）</div>
+      <div class="sup-item" data-id="d3k2" onclick="toggleSup(this)">
+        <div class="chk">✓</div>
+        <div class="sup-info">
+          <div class="sup-name">D3 + K2（NOW Foods）· 1粒</div>
+          <div class="sup-desc">脂溶性隨餐 · 免疫/骨骼/心血管</div>
+        </div>
+        <span class="sup-badge b-have">已有</span>
+      </div>
+      <div class="sup-item" data-id="omega3" onclick="toggleSup(this)">
+        <div class="chk">✓</div>
+        <div class="sup-info">
+          <div class="sup-name">Omega-3 魚油（Sports Research）· 1粒</div>
+          <div class="sup-desc">脂溶性隨餐，減少魚腥回味 · 抗發炎/濕疹蕁麻疹</div>
+        </div>
+        <span class="sup-badge b-have">已有</span>
+      </div>
+      <div class="sup-item" data-id="folate" onclick="toggleSup(this)">
+        <div class="chk">✓</div>
+        <div class="sup-info">
+          <div class="sup-name">葉酸 + B12 + 生物素（Nutricost）· 1粒</div>
+          <div class="sup-desc">早晨代謝活躍期最佳 · 女性荷爾蒙支持/神經系統</div>
+        </div>
+        <span class="sup-badge b-have">已有</span>
+      </div>
+      <div class="sup-item" data-id="rose" onclick="toggleSup(this)">
+        <div class="chk">✓</div>
+        <div class="sup-info">
+          <div class="sup-name">玫瑰美容膠囊（Seedcoms）· 1粒</div>
+          <div class="sup-desc">脂溶性(維A/D3/E)隨餐 · 抗氧化/皮膚滋養/蕁麻疹</div>
+        </div>
+        <span class="sup-badge b-have">已有</span>
+      </div>
+    </div>
+
+    <!-- 午餐 -->
+    <div class="sup-slot">
+      <div class="slot-head noon">☀️ 午餐後（隨餐或餐後）</div>
+      <div class="sup-item" data-id="cranberry-am" onclick="toggleSup(this)">
+        <div class="chk">✓</div>
+        <div class="sup-info">
+          <div class="sup-name">甘露糖蔓越莓（NOW Foods）· 2粒</div>
+          <div class="sup-desc">一日兩次第一次 · 泌尿道感染（WBC 30-49，Leukocytes 3+）</div>
+        </div>
+        <span class="sup-badge b-have">已有</span>
+      </div>
+      <div class="sup-item" data-id="fem" onclick="toggleSup(this)">
+        <div class="chk">✓</div>
+        <div class="sup-info">
+          <div class="sup-name">Fem Dophilus 益生菌（Jarrow）· 1粒</div>
+          <div class="sup-desc">隨餐存活率高 · GR-1/RC-14菌株 · 泌尿道+私密處防護</div>
+        </div>
+        <span class="sup-badge b-have">已有</span>
+      </div>
+    </div>
+
+    <!-- 晚餐 -->
+    <div class="sup-slot">
+      <div class="slot-head dinner">🍽️ 晚餐時（隨餐）</div>
+      <div class="sup-item" data-id="magnesium" onclick="toggleSup(this)">
+        <div class="chk">✓</div>
+        <div class="sup-info">
+          <div class="sup-name">甘氨酸鎂（NOW Foods）· 2粒（200mg）</div>
+          <div class="sup-desc">晚間助肌肉放鬆/改善睡眠 · 血壓偏低(57mmHg)支持</div>
+        </div>
+        <span class="sup-badge b-have">已有</span>
+      </div>
+      <div class="sup-item" data-id="cranberry-pm" onclick="toggleSup(this)">
+        <div class="chk">✓</div>
+        <div class="sup-info">
+          <div class="sup-name">甘露糖蔓越莓（NOW Foods）· 2粒</div>
+          <div class="sup-desc">一日兩次第二次</div>
+        </div>
+        <span class="sup-badge b-have">已有</span>
+      </div>
+      <div class="sup-item" data-id="zinc" onclick="toggleSup(this)" id="zinc-row">
+        <div class="chk">✓</div>
+        <div class="sup-info">
+          <div class="sup-name">鋅（NOW Foods 50mg）· 1片 ⚠️ 隔日</div>
+          <div class="sup-desc">隔日避免長期過量(DV 455%) · 皮膚/免疫/蕁麻疹</div>
+        </div>
+        <span class="sup-badge b-warn">隔日</span>
+      </div>
+    </div>
+
+    <!-- 睡前 -->
+    <div class="sup-slot">
+      <div class="slot-head night">😴 睡前 1 小時（空腹）</div>
+      <div class="sup-item" data-id="5htp" onclick="toggleSup(this)">
+        <div class="chk">✓</div>
+        <div class="sup-info">
+          <div class="sup-name">5-HTP（Doctor's Best）· 1粒 ⚠️ 含維C 200mg</div>
+          <div class="sup-desc">促血清素→褪黑激素，助眠 · 蠶豆症當天維C總量留意</div>
+        </div>
+        <span class="sup-badge b-warn">維C 200mg</span>
+      </div>
+      <div class="sup-item" data-id="collagen" onclick="toggleSup(this)">
+        <div class="chk">✓</div>
+        <div class="sup-info">
+          <div class="sup-name">膠原蛋白粉（Gelovery）· 1包 ⚠️ 含維C 250mg</div>
+          <div class="sup-desc">搭配5-HTP維C，睡眠期間膠原合成最佳 · 皮膚保濕</div>
+        </div>
+        <span class="sup-badge b-warn">維C 250mg</span>
+      </div>
+    </div>
+
+    <div style="font-size:.68rem;color:var(--muted);text-align:center;margin:8px 0 4px;font-family:'JetBrains Mono',monospace;">
+      勾選後可再次點擊取消 · 確認後再儲存
+    </div>
+    <button class="btn btn-p btn-full" onclick="saveSupChecklist()" style="margin-top:0">💊 儲存今日打卡</button>
+    <div id="sup-saved-list" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- ===== HISTORY ===== -->
+<div id="panel-history" class="panel">
+  <div class="stat-row" id="week-stats">
+    <div class="stat-box"><div class="stat-num" id="st-days" style="color:#2a5cff">0</div><div class="stat-lbl">記錄天數</div></div>
+    <div class="stat-box"><div class="stat-num" id="st-cal" style="color:var(--warn)">—</div><div class="stat-lbl">平均卡路里</div></div>
+    <div class="stat-box"><div class="stat-num" id="st-ex" style="color:#1e9e5e">0</div><div class="stat-lbl">運動天數</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:#2a5cff"></span><h2>體重記錄</h2></div>
+    <div id="h-weight"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:var(--warn)"></span><h2>飲食記錄</h2></div>
+    <div id="h-diet"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:#8a8885"></span><h2>💧 喝水記錄</h2></div>
+    <div id="h-water"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:#1e9e5e"></span><h2>運動記錄</h2></div>
+    <div id="h-exercise"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:#d63b2f"></span><h2>保健食品記錄</h2></div>
+    <div id="h-suppl"></div>
+  </div>
+</div>
+
+<!-- ===== BASELINE ===== -->
+<div id="panel-baseline" class="panel">
+  <div class="info-box">📋 <strong>健檢日期：2026/05/26</strong>｜安慎健康管理中心｜30歲女性</div>
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:var(--danger)"></span><h2>⚠️ 異常項目</h2></div>
+    <div class="bline-grid">
+      <div class="bline-item"><div class="bline-label">BMI</div><div class="bline-val v-warn">28.3</div><div class="bline-ref">正常 18.5–24 kg/m²</div></div>
+      <div class="bline-item"><div class="bline-label">體脂肪率</div><div class="bline-val v-danger">35.8 %</div><div class="bline-ref">目標 &lt;30%</div></div>
+      <div class="bline-item"><div class="bline-label">腹圍</div><div class="bline-val v-danger">86.5 cm</div><div class="bline-ref">目標 &lt;80 cm</div></div>
+      <div class="bline-item"><div class="bline-label">舒張壓</div><div class="bline-val v-warn">57 mmHg</div><div class="bline-ref">正常 60–80</div></div>
+      <div class="bline-item"><div class="bline-label">尿中白血球 WBC</div><div class="bline-val v-danger">30–49</div><div class="bline-ref">正常 0–5 /HPF</div></div>
+      <div class="bline-item"><div class="bline-label">白血球酯酶</div><div class="bline-val v-danger">3+</div><div class="bline-ref">正常 Negative</div></div>
+      <div class="bline-item"><div class="bline-label">鹼性磷酸酶</div><div class="bline-val v-warn">43 U/L</div><div class="bline-ref">正常 46–116</div></div>
+      <div class="bline-item"><div class="bline-label">尿中細菌</div><div class="bline-val v-danger">陽性</div><div class="bline-ref">正常 未發現</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:#1e9e5e"></span><h2>✅ 正常項目</h2></div>
+    <div class="bline-grid">
+      <div class="bline-item"><div class="bline-label">eGFR 腎功能</div><div class="bline-val v-ok">120.51</div><div class="bline-ref">正常 &gt;90</div></div>
+      <div class="bline-item"><div class="bline-label">尿酸</div><div class="bline-val v-ok">5.4 mg/dL</div><div class="bline-ref">正常 &lt;6.5</div></div>
+      <div class="bline-item"><div class="bline-label">飯前血糖</div><div class="bline-val v-ok">86 mg/dL</div><div class="bline-ref">正常 70–99</div></div>
+      <div class="bline-item"><div class="bline-label">糖化血色素</div><div class="bline-val v-ok">4.9 %</div><div class="bline-ref">正常 4.6–5.6</div></div>
+      <div class="bline-item"><div class="bline-label">血色素</div><div class="bline-val v-ok">12.9 g/dL</div><div class="bline-ref">正常 12–15</div></div>
+      <div class="bline-item"><div class="bline-label">總膽固醇</div><div class="bline-val v-ok">167 mg/dL</div><div class="bline-ref">正常 &lt;200</div></div>
+      <div class="bline-item"><div class="bline-label">HDL 好膽固醇</div><div class="bline-val v-ok">51 mg/dL</div><div class="bline-ref">正常 ≥50</div></div>
+      <div class="bline-item"><div class="bline-label">心臟病風險(10年)</div><div class="bline-val v-ok">1 %</div><div class="bline-ref">低風險 &lt;10%</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:var(--warn)"></span><h2>醫師建議追蹤</h2></div>
+    <div style="font-size:.8rem;line-height:2;color:var(--text)">
+      🔴 左側甲狀腺結節 → 新陳代謝科追蹤<br>
+      🔴 泌尿道感染跡象 → 每日喝水 ≥2000ml，勿憋尿<br>
+      🟡 手部紅疹/濕疹 → 皮膚科追蹤<br>
+      🟡 鹼性磷酸酶偏低 → 與鋅、鎂、維C/B6缺乏相關<br>
+      🟡 血壓稍低(96/57) → 觀察頭暈心悸，必要時就醫<br>
+      🟡 體脂肪過高 → 飲食控制＋規律運動
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:#2a5cff"></span><h2>每日健康目標</h2></div>
+    <div style="font-size:.8rem;line-height:2;color:var(--text)">
+      💧 喝水：每日 ≥ 2000 ml<br>
+      🔥 卡路里：每日 1500–1800 kcal<br>
+      🏃 運動：每週 ≥ 5 天，每次 ≥ 30 分鐘<br>
+      ⚖️ 目標體重：≤ 70 kg<br>
+      📏 目標腹圍：&lt; 80 cm<br>
+      ⚠️ 維生素C上限：≤ 500mg/天（蠶豆症）
+    </div>
+  </div>
+</div>
+
+<!-- ===== REPORT ===== -->
+<div id="panel-report" class="panel">
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:#2a5cff"></span><h2>週報生成</h2></div>
+    <p style="font-size:.78rem;color:var(--muted);line-height:1.7;margin-bottom:12px">點擊生成本週記錄摘要，複製後貼給 Claude 分析進步狀況。</p>
+    <button class="btn btn-p btn-full" onclick="generateReport()">📋 生成本週健康週報</button>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:#1e9e5e"></span><h2>週報內容</h2></div>
+    <div class="report-text" id="report-out">（點擊上方按鈕生成…）</div>
+    <button class="btn btn-o btn-full" onclick="copyReport()" style="margin-top:8px">📋 複製週報</button>
+  </div>
+</div>
+
+<!-- ===== DATA ===== -->
+<div id="panel-data" class="panel">
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:#8a8885"></span><h2>資料匯出</h2></div>
+    <p style="font-size:.78rem;color:var(--muted);line-height:1.6;margin-bottom:12px">將所有記錄匯出成 JSON 檔案，可備份到電腦或其他裝置。</p>
+    <button class="btn btn-p btn-full" onclick="exportData()">⬇️ 匯出所有資料（JSON）</button>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:var(--warn)"></span><h2>資料匯入</h2></div>
+    <p style="font-size:.78rem;color:var(--muted);line-height:1.6;margin-bottom:12px">匯入之前匯出的 JSON 檔案，恢復歷史記錄。匯入後會合併（不會覆蓋現有資料）。</p>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(this)">
+    <button class="btn btn-o btn-full" onclick="document.getElementById('import-file').click()">⬆️ 匯入 JSON 資料</button>
+    <div id="import-result" style="margin-top:8px;font-size:.75rem;color:#1e9e5e"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="pip" style="background:var(--danger)"></span><h2>清除資料</h2></div>
+    <p style="font-size:.78rem;color:var(--muted);line-height:1.6;margin-bottom:12px">清除所有記錄（建議先匯出備份）。</p>
+    <button class="btn btn-o btn-full" onclick="clearAll()" style="border-color:var(--danger);color:var(--danger)">🗑️ 清除所有資料</button>
+  </div>
+</div>
+
+
+<!-- ─── EDIT DIET MODAL ─── -->
+<div class="modal-overlay" id="diet-modal" onclick="closeDietModal(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">編輯飲食記錄</div>
+    <input type="hidden" id="edit-diet-date">
+    <input type="hidden" id="edit-diet-time">
+    <div class="row c2" style="margin-bottom:8px">
+      <div class="field">
+        <span class="label">餐別</span>
+        <select id="edit-d-slot">
+          <option value="早餐">🌅 早餐</option>
+          <option value="午餐">☀️ 午餐</option>
+          <option value="晚餐">🌙 晚餐</option>
+          <option value="點心">🍎 點心</option>
+        </select>
+      </div>
+      <div class="field">
+        <span class="label">餐點名稱</span>
+        <input id="edit-d-name" type="text">
+      </div>
+    </div>
+    <div class="row c2">
+      <div class="field">
+        <span class="label">卡路里</span>
+        <input id="edit-d-cal" type="number" step="1"><span class="unit">kcal</span>
+      </div>
+      <div class="field">
+        <span class="label">蛋白質</span>
+        <input id="edit-d-prot" type="number" step=".1"><span class="unit">g</span>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-p" style="flex:1" onclick="saveDietEdit()">儲存</button>
+      <button class="btn btn-o" onclick="closeDietModal()">取消</button>
+    </div>
+  </div>
+</div>
+</div><!-- scroll end -->
+
+<div id="toast"></div>
+
+<script>
+// ============ DB ============
+const DB = {
+  KEYS: ['weights','diet','water','exercise','notes','suppl'],
+  get: k => JSON.parse(localStorage.getItem('hj_'+k)||'[]'),
+  set: (k,v) => localStorage.setItem('hj_'+k, JSON.stringify(v)),
+  push: (k,v) => { const a=DB.get(k); a.push(v); DB.set(k,a); return v; }
+};
+
+const todayStr = () => new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit'});
+const nowStr = () => new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'});
+const toast = msg => {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+};
+
+// INIT
+document.getElementById('today-lbl').textContent = '今天 ' + todayStr();
+renderTodayLists();
+updateWaterProg();
+initZinc();
+renderSupSavedList();
+
+// ============ TABS ============
+function go(id, btn) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('panel-'+id).classList.add('on');
+  btn.classList.add('on');
+  if(id==='history') renderHistory();
+}
+
+// ============ WEIGHT ============
+function saveWeight() {
+  const kg=document.getElementById('w-kg').value;
+  const bf=document.getElementById('w-bf').value;
+  const wt=document.getElementById('w-wt').value;
+  if(!kg) return toast('請輸入體重');
+  DB.push('weights',{date:todayStr(),time:nowStr(),kg,bf,wt});
+  ['w-kg','w-bf','w-wt'].forEach(id=>document.getElementById(id).value='');
+  toast('✅ 體重已記錄');
+  renderTodayLists();
+}
+
+// ============ DIET ============
+function saveDiet() {
+  const slot=document.getElementById('d-slot').value;
+  const name=document.getElementById('d-name').value;
+  const cal=document.getElementById('d-cal').value;
+  const prot=document.getElementById('d-prot').value;
+  if(!name&&!cal) return toast('請填入餐點或卡路里');
+  DB.push('diet',{date:todayStr(),time:nowStr(),slot,name,cal:Number(cal)||0,prot:Number(prot)||0});
+  ['d-name','d-cal','d-prot'].forEach(id=>document.getElementById(id).value='');
+  toast('✅ 飲食已記錄');
+  renderTodayLists();
+}
+
+// ============ WATER ============
+function addWater(ml) { saveWater(ml); }
+function addWaterCustom() {
+  const v=Number(document.getElementById('w-custom').value);
+  if(!v) return toast('請輸入水量');
+  document.getElementById('w-custom').value='';
+  saveWater(v);
+}
+function saveWater(ml) {
+  DB.push('water',{date:todayStr(),time:nowStr(),ml});
+  toast(`✅ 已加 ${ml}ml`);
+  updateWaterProg();
+}
+function updateWaterProg() {
+  const recs=DB.get('water').filter(r=>r.date===todayStr());
+  const total=recs.reduce((s,r)=>s+Number(r.ml||0),0);
+  const pct=Math.min(100,Math.round(total/2000*100));
+  const col=total>=2000?'#94a888':total>=1200?'#c9a960':'#8fa0b2';
+  const left=Math.max(0,2000-total);
+  document.getElementById('water-prog').innerHTML=`
+    <div class="prog-wrap">
+      <div class="prog-labels"><span>今日喝水</span><strong style="color:${col}">${total} / 2000 ml</strong></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${col}"></div></div>
+      <div style="font-size:.65rem;color:var(--muted);margin-top:3px">${pct>=100?'🎉 今日目標達成！':'還差 '+left+' ml'}</div>
+    </div>`;
+}
+
+// ============ EXERCISE ============
+function saveExercise() {
+  const name=document.getElementById('ex-name').value;
+  const min=document.getElementById('ex-min').value;
+  const int=document.getElementById('ex-int').value;
+  const cal=document.getElementById('ex-cal').value;
+  if(!name||!min) return toast('請填入運動類型和時間');
+  DB.push('exercise',{date:todayStr(),time:nowStr(),name,min,int,cal:Number(cal)||0});
+  ['ex-name','ex-min','ex-cal'].forEach(id=>document.getElementById(id).value='');
+  toast('✅ 運動已記錄');
+  renderTodayLists();
+}
+
+// ============ NOTE ============
+function saveNote() {
+  const note=document.getElementById('note-text').value.trim();
+  if(!note) return toast('請輸入備註');
+  DB.push('notes',{date:todayStr(),time:nowStr(),note});
+  document.getElementById('note-text').value='';
+  toast('✅ 備註已儲存');
+  renderTodayLists();
+}
+
+// ============ SUPPLEMENT CHECKLIST ============
+const TOTAL_SUP=10;
+function toggleSup(el) {
+  el.classList.toggle('checked');
+  updateSupProg();
+}
+function updateSupProg() {
+  const n=document.querySelectorAll('.sup-item.checked').length;
+  const pct=Math.round(n/TOTAL_SUP*100);
+  document.getElementById('sup-prog-txt').textContent=`${n} / ${TOTAL_SUP}`;
+  document.getElementById('sup-prog-bar').style.width=pct+'%';
+}
+function saveSupChecklist() {
+  const items=[...document.querySelectorAll('.sup-item.checked')].map(el=>el.dataset.id);
+  if(!items.length) return toast('請先勾選今日服用的保健食品');
+  DB.push('suppl',{date:todayStr(),time:nowStr(),items});
+  document.querySelectorAll('.sup-item').forEach(el=>el.classList.remove('checked'));
+  updateSupProg();
+  toast('✅ 保健食品打卡完成');
+  renderSupSavedList();
+}
+
+// Show today's saved supplement records with delete option
+function renderSupSavedList() {
+  const el = document.getElementById('sup-saved-list');
+  if (!el) return;
+  const recs = DB.get('suppl').filter(r => r.date === todayStr());
+  if (!recs.length) { el.innerHTML = ''; return; }
+  const nameMap = {
+    d3k2:'D3+K2', omega3:'魚油 Omega-3', folate:'葉酸+B12+生物素',
+    rose:'玫瑰膠囊', 'cranberry-am':'蔓越莓(午)', fem:'Fem益生菌',
+    magnesium:'甘氨酸鎂', 'cranberry-pm':'蔓越莓(晚)',
+    zinc:'鋅', '5htp':'5-HTP', collagen:'膠原蛋白粉'
+  };
+  el.innerHTML = `<div style="font-size:.65rem;color:var(--muted);margin-bottom:6px;font-family:'JetBrains Mono',monospace;">今日已儲存的打卡</div>` +
+    recs.map(r => `
+      <div class="log-item">
+        <div style="flex:1;min-width:0">
+          <div class="log-main" style="font-size:.78rem">${r.items.map(id=>nameMap[id]||id).join(' · ')}</div>
+          <div class="log-meta">${r.time}</div>
+        </div>
+        <button class="del-btn" onclick="delSupRecord('${r.date}','${r.time}')">✕</button>
+      </div>`).join('');
+}
+
+function delSupRecord(date, time) {
+  if (!confirm('刪除這筆保健食品記錄？')) return;
+  DB.set('suppl', DB.get('suppl').filter(r => !(r.date===date && r.time===time)));
+  renderSupSavedList();
+  toast('已刪除');
+}
+function initZinc() {
+  const last=localStorage.getItem('last_zinc');
+  const row=document.getElementById('zinc-row');
+  if(!row) return;
+  if(last===todayStr()) {
+    row.style.opacity='.4';
+    row.onclick=()=>toast('鋅今日已服用過，明天再吃');
+  } else {
+    const orig=row.onclick;
+    const origToggle=toggleSup;
+    row.onclick=function(){
+      toggleSup(row);
+      if(row.classList.contains('checked')) localStorage.setItem('last_zinc',todayStr());
+      else localStorage.removeItem('last_zinc');
+    };
+  }
+}
+
+// ============ RENDER TODAY ============
+function renderTodayLists() {
+  const td=todayStr();
+  // Weight
+  const weights=DB.get('weights').filter(r=>r.date===td);
+  renderItems('weight-today-list', weights.reverse(), r=>`
+    <div class="log-item">
+      <div><div class="log-main">⚖️ ${r.kg} kg${r.bf?' · 體脂 '+r.bf+'%':''}${r.wt?' · 腹圍 '+r.wt+'cm':''}</div><div class="log-meta">${r.time}</div></div>
+      <button class="del-btn" onclick="delToday('weights','${r.date}','${r.time}')">✕</button>
+    </div>`);
+  // Diet
+  const diet=DB.get('diet').filter(r=>r.date===td);
+  const totalCal=diet.reduce((s,r)=>s+r.cal,0);
+  const totalProt=diet.reduce((s,r)=>s+r.prot,0);
+  const calPct=Math.min(100,Math.round(totalCal/1650*100));
+  const calEl=document.getElementById('diet-summary');
+  if(diet.length) {
+    calEl.innerHTML=`
+      <div class="prog-wrap" style="margin-bottom:6px">
+        <div class="prog-labels"><span>今日攝取</span><strong>${totalCal} kcal · 蛋白質 ${totalProt.toFixed(0)}g</strong></div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${calPct}%;background:${calPct>110?'var(--danger)':'var(--warn)'}"></div></div>
+      </div>`;
+  } else { calEl.innerHTML=''; }
+  renderItems('diet-today-list', diet.reverse(), r=>`
+    <div class="log-item">
+      <div style="flex:1;min-width:0"><div class="log-main">${r.slot} ${r.name||'—'}<span class="tag">${r.cal}kcal</span>${r.prot?'<span class="tag">蛋白'+r.prot+'g</span>':''}</div><div class="log-meta">${r.time}</div></div>
+      <button class="edit-btn" onclick="openDietEdit('${r.date}','${r.time}')">✎</button>
+      <button class="del-btn" onclick="delToday('diet','${r.date}','${r.time}')">✕</button>
+    </div>`);
+  // Exercise
+  const ex=DB.get('exercise').filter(r=>r.date===td);
+  renderItems('ex-today-list', ex.reverse(), r=>`
+    <div class="log-item">
+      <div><div class="log-main">🏃 ${r.name}<span class="tag">${r.min}分</span><span class="tag">${r.int}強度</span>${r.cal?'<span class="tag">-'+r.cal+'kcal</span>':''}</div><div class="log-meta">${r.time}</div></div>
+      <button class="del-btn" onclick="delToday('exercise','${r.date}','${r.time}')">✕</button>
+    </div>`);
+  // Notes
+  const notes=DB.get('notes').filter(r=>r.date===td);
+  renderItems('note-today-list', notes.reverse(), r=>`
+    <div class="log-item">
+      <div><div class="log-main">📝 ${r.note}</div><div class="log-meta">${r.time}</div></div>
+      <button class="del-btn" onclick="delToday('notes','${r.date}','${r.time}')">✕</button>
+    </div>`);
+}
+function renderItems(id, items, tpl) {
+  const el=document.getElementById(id);
+  if(!el) return;
+  if(!items.length) { el.innerHTML=''; return; }
+  el.innerHTML=items.map(tpl).join('');
+}
+function delToday(key,date,time) {
+  if(!confirm('刪除此記錄？')) return;
+  DB.set(key, DB.get(key).filter(r=>!(r.date===date&&r.time===time)));
+  renderTodayLists();
+  updateWaterProg();
+}
+
+// ============ HISTORY ============
+function renderHistory() {
+  const wk=new Date(); wk.setDate(wk.getDate()-6);
+  const f=arr=>arr.filter(r=>{ const d=new Date(r.date.replace(/\//g,'-')); return d>=wk; });
+  // Weight
+  const weights=DB.get('weights').reverse();
+  renderHistList('h-weight', weights, r=>`
+    <div class="log-item">
+      <div><div class="log-main">⚖️ ${r.kg} kg${r.bf?' · '+r.bf+'%':''}${r.wt?' · '+r.wt+'cm':''}</div><div class="log-meta">${r.date} ${r.time}</div></div>
+      <button class="del-btn" onclick="delHist('weights','${r.date}','${r.time}')">✕</button>
+    </div>`);
+  // Diet
+  const diet=DB.get('diet').reverse();
+  renderHistList('h-diet', diet, r=>`
+    <div class="log-item">
+      <div style="flex:1;min-width:0"><div class="log-main">${r.slot} ${r.name||'—'}<span class="tag">${r.cal}kcal</span>${r.prot?'<span class="tag">蛋白'+r.prot+'g</span>':''}</div><div class="log-meta">${r.date} ${r.time}</div></div>
+      <button class="edit-btn" onclick="openDietEdit('${r.date}','${r.time}')">✎</button>
+      <button class="del-btn" onclick="delHist('diet','${r.date}','${r.time}')">✕</button>
+    </div>`);
+  // Water by day
+  const waterAll=DB.get('water');
+  const wByDay={};
+  waterAll.forEach(r=>{(wByDay[r.date]=wByDay[r.date]||[]).push(r);});
+  const wDays=Object.entries(wByDay).reverse().slice(0,14);
+  const wEl=document.getElementById('h-water');
+  if(!wDays.length){wEl.innerHTML='<div class="empty">尚無記錄</div>'}
+  else wEl.innerHTML=wDays.map(([date,recs])=>{
+    const total=recs.reduce((s,r)=>s+Number(r.ml||0),0);
+    const pct=Math.min(100,Math.round(total/2000*100));
+    const col=total>=2000?'#94a888':total>=1200?'#c9a960':'#8fa0b2';
+    return `<div class="log-item" style="flex-direction:column;align-items:stretch">
+      <div style="display:flex;justify-content:space-between"><span style="font-size:.8rem">${date}</span><strong style="color:${col};font-size:.82rem">${total} ml</strong></div>
+      <div class="prog-bar" style="margin:5px 0 3px"><div class="prog-fill" style="width:${pct}%;background:${col}"></div></div>
+      <div style="font-size:.62rem;color:var(--muted)">${recs.map(r=>r.time+' +'+r.ml+'ml').join('　')}</div>
+    </div>`;
+  }).join('');
+  // Exercise
+  const ex=DB.get('exercise').reverse();
+  renderHistList('h-exercise', ex, r=>`
+    <div class="log-item">
+      <div><div class="log-main">🏃 ${r.name}<span class="tag">${r.min}分</span><span class="tag">${r.int}強度</span>${r.cal?'<span class="tag">-'+r.cal+'kcal</span>':''}</div><div class="log-meta">${r.date} ${r.time}</div></div>
+      <button class="del-btn" onclick="delHist('exercise','${r.date}','${r.time}')">✕</button>
+    </div>`);
+  // Suppl
+  const suppl=DB.get('suppl').reverse();
+  renderHistList('h-suppl', suppl, r=>`
+    <div class="log-item">
+      <div><div class="log-main">💊 ${r.items.join('、')}</div><div class="log-meta">${r.date} ${r.time}</div></div>
+      <button class="del-btn" onclick="delHist('suppl','${r.date}','${r.time}')">✕</button>
+    </div>`);
+  // Stats
+  const wkDiet=f(DB.get('diet'));
+  const wkEx=f(DB.get('exercise'));
+  const wkW=f(DB.get('weights'));
+  const days=new Set(wkW.map(r=>r.date)).size;
+  const calDays={};
+  wkDiet.forEach(r=>{calDays[r.date]=(calDays[r.date]||0)+r.cal;});
+  const calVals=Object.values(calDays);
+  const avgCal=calVals.length?Math.round(calVals.reduce((a,b)=>a+b,0)/calVals.length):0;
+  const exDays=new Set(wkEx.map(r=>r.date)).size;
+  document.getElementById('st-days').textContent=days;
+  document.getElementById('st-cal').textContent=avgCal||'—';
+  document.getElementById('st-ex').textContent=exDays;
+}
+function renderHistList(id,items,tpl) {
+  const el=document.getElementById(id);
+  if(!items.length){el.innerHTML='<div class="empty">尚無記錄</div>';return;}
+  el.innerHTML=items.slice(0,30).map(tpl).join('');
+}
+function delHist(key,date,time) {
+  if(!confirm('刪除此記錄？')) return;
+  DB.set(key, DB.get(key).filter(r=>!(r.date===date&&r.time===time)));
+  renderHistory();
+}
+
+// ============ REPORT ============
+function generateReport() {
+  const wk=new Date(); wk.setDate(wk.getDate()-6);
+  const f=arr=>arr.filter(r=>new Date(r.date.replace(/\//g,'-'))>=wk);
+  const weights=f(DB.get('weights'));
+  const diet=f(DB.get('diet'));
+  const water=f(DB.get('water'));
+  const ex=f(DB.get('exercise'));
+  const suppl=f(DB.get('suppl'));
+  const notes=f(DB.get('notes'));
+  const ds=wk.toLocaleDateString('zh-TW');
+  const de=todayStr();
+  const latestW=weights.length?weights[weights.length-1]:null;
+  const firstW=weights.length?weights[0]:null;
+  const wChange=(latestW&&firstW&&latestW.date!==firstW.date)?(Number(latestW.kg)-Number(firstW.kg)).toFixed(1):null;
+  const calByDay={};
+  diet.forEach(r=>{calByDay[r.date]=(calByDay[r.date]||0)+r.cal;});
+  const calVals=Object.values(calByDay);
+  const avgCal=calVals.length?Math.round(calVals.reduce((a,b)=>a+b,0)/calVals.length):0;
+  const waterByDay={};
+  water.forEach(r=>{waterByDay[r.date]=(waterByDay[r.date]||0)+Number(r.ml||0);});
+  const waterVals=Object.values(waterByDay);
+  const avgWater=waterVals.length?Math.round(waterVals.reduce((a,b)=>a+b,0)/waterVals.length):0;
+  const exDays=new Set(ex.map(r=>r.date)).size;
+  const totalExMin=ex.reduce((s,r)=>s+Number(r.min||0),0);
+  const supCount={};
+  suppl.flatMap(r=>r.items).forEach(id=>{supCount[id]=(supCount[id]||0)+1;});
+  const supTotalDays=new Set(suppl.map(r=>r.date)).size;
+  let rpt=`╔══════════════════════════════════╗
+║   周周健康週報                   ║
+╚══════════════════════════════════╝
+📅 ${ds} ～ ${de}
+
+━━━ ⚖️ 體重 ━━━━━━━━━━━━━━━━━━━━━━\n`;
+  if(!weights.length) rpt+='本週無記錄\n';
+  else {
+    weights.forEach(r=>{
+      rpt+=`${r.date}：${r.kg}kg`;
+      if(r.bf) rpt+=` · 體脂${r.bf}%`;
+      if(r.wt) rpt+=` · 腹圍${r.wt}cm`;
+      rpt+='\n';
+    });
+    if(wChange!==null) rpt+=`體重變化：${wChange>0?'+':''}${wChange}kg（基準77.4kg）\n`;
+  }
+  rpt+=`\n━━━ 🍽️ 飲食 ━━━━━━━━━━━━━━━━━━━━━\n`;
+  if(!diet.length) rpt+='本週無記錄\n';
+  else {
+    const byDay={};
+    diet.forEach(r=>{(byDay[r.date]=byDay[r.date]||[]).push(r);});
+    Object.entries(byDay).forEach(([d,rs])=>{
+      const dc=rs.reduce((s,r)=>s+r.cal,0);
+      const dp=rs.reduce((s,r)=>s+r.prot,0);
+      rpt+=`${d}（${dc}kcal · 蛋白${dp.toFixed(0)}g）\n`;
+      rs.forEach(r=>rpt+=`  ・${r.slot} ${r.name||'—'} ${r.cal?r.cal+'kcal':''}\n`);
+    });
+    rpt+=`平均每日：${avgCal}kcal（目標1500-1800）\n`;
+  }
+  rpt+=`\n━━━ 💧 喝水 ━━━━━━━━━━━━━━━━━━━━━\n`;
+  if(!waterVals.length) rpt+='本週無記錄\n';
+  else {
+    Object.entries(waterByDay).forEach(([d,ml])=>{
+      rpt+=`${d}：${ml}ml ${ml>=2000?'✅':'❌'}\n`;
+    });
+    rpt+=`平均每日：${avgWater}ml（目標2000ml）\n`;
+  }
+  rpt+=`\n━━━ 🏃 運動 ━━━━━━━━━━━━━━━━━━━━━\n`;
+  if(!ex.length) rpt+='本週無記錄\n';
+  else {
+    const byDay={};
+    ex.forEach(r=>{(byDay[r.date]=byDay[r.date]||[]).push(r);});
+    Object.entries(byDay).forEach(([d,rs])=>{
+      rpt+=`${d}：${rs.map(r=>`${r.name}${r.min}分(${r.int})`).join('、')}\n`;
+    });
+    rpt+=`共${exDays}天，${totalExMin}分鐘\n`;
+  }
+  rpt+=`\n━━━ 💊 保健食品 ━━━━━━━━━━━━━━━━━\n`;
+  if(!suppl.length) rpt+='本週無記錄\n';
+  else {
+    const nameMap={d3k2:'D3+K2',omega3:'魚油Omega-3',folate:'葉酸+B12',rose:'玫瑰膠囊','cranberry-am':'蔓越莓(午)',fem:'Fem益生菌',magnesium:'甘氨酸鎂','cranberry-pm':'蔓越莓(晚)',zinc:'鋅','5htp':'5-HTP',collagen:'膠原蛋白粉'};
+    rpt+=`打卡天數：${supTotalDays}天\n`;
+    Object.entries(supCount).sort((a,b)=>b[1]-a[1]).forEach(([id,n])=>{
+      const bar='█'.repeat(n)+'░'.repeat(Math.max(0,supTotalDays-n));
+      rpt+=`${(nameMap[id]||id).padEnd(10)}${bar} ${n}/${supTotalDays}天\n`;
+    });
+  }
+  rpt+=`\n━━━ 📝 症狀備註 ━━━━━━━━━━━━━━━━━\n`;
+  if(!notes.length) rpt+='本週無備註\n';
+  else notes.forEach(r=>rpt+=`${r.date}：${r.note}\n`);
+  rpt+=`\n━━━ 🎯 目標達成 ━━━━━━━━━━━━━━━━━\n`;
+  rpt+=`體重目標≤70kg：${latestW?latestW.kg+'kg':'未記錄'}\n`;
+  rpt+=`卡路里1500-1800：平均${avgCal||'未記錄'}kcal\n`;
+  rpt+=`飲水≥2000ml：平均${avgWater||'未記錄'}ml\n`;
+  rpt+=`運動每週5天：本週${exDays}天\n`;
+  rpt+=`\n════════════════════════════════════
+請分析本週數據進步狀況，並給我個人化建議。
+（我有蠶豆症，維C每日上限500mg）
+════════════════════════════════════`;
+  document.getElementById('report-out').textContent=rpt;
+}
+function copyReport() {
+  const t=document.getElementById('report-out').textContent;
+  if(t.includes('點擊')) return toast('請先生成週報');
+  navigator.clipboard.writeText(t).then(()=>toast('✅ 週報已複製！'));
+}
+
+// ============ DATA EXPORT / IMPORT ============
+function exportData() {
+  const data={};
+  DB.KEYS.forEach(k=>data[k]=DB.get(k));
+  data._exported=new Date().toISOString();
+  data._version=2;
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`健康日誌_${todayStr().replace(/\//g,'')}.json`;
+  a.click();
+  toast('✅ 已匯出 JSON 檔案');
+}
+function importData(input) {
+  const file=input.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try {
+      const data=JSON.parse(e.target.result);
+      let count=0;
+      DB.KEYS.forEach(k=>{
+        if(Array.isArray(data[k])) {
+          const existing=DB.get(k);
+          const existKeys=new Set(existing.map(r=>r.date+'_'+r.time));
+          const newItems=data[k].filter(r=>!existKeys.has(r.date+'_'+r.time));
+          DB.set(k,[...existing,...newItems]);
+          count+=newItems.length;
+        }
+      });
+      document.getElementById('import-result').textContent=`✅ 成功匯入 ${count} 筆新記錄`;
+      toast(`✅ 匯入完成，新增 ${count} 筆`);
+    } catch(err) {
+      document.getElementById('import-result').textContent='❌ 檔案格式錯誤，請確認是否為健康日誌匯出的 JSON';
+    }
+  };
+  reader.readAsText(file);
+  input.value='';
+}
+function clearAll() {
+  if(!confirm('確定要清除所有資料？建議先匯出備份！')) return;
+  DB.KEYS.forEach(k=>DB.set(k,[]));
+  renderTodayLists();
+  updateWaterProg();
+  toast('✅ 已清除所有資料');
+}
+
+
+// ============ DIET EDIT MODAL ============
+function openDietEdit(date, time) {
+  const rec = DB.get('diet').find(r => r.date===date && r.time===time);
+  if (!rec) return;
+  document.getElementById('edit-diet-date').value = date;
+  document.getElementById('edit-diet-time').value = time;
+  document.getElementById('edit-d-slot').value = rec.slot;
+  document.getElementById('edit-d-name').value = rec.name || '';
+  document.getElementById('edit-d-cal').value = rec.cal || '';
+  document.getElementById('edit-d-prot').value = rec.prot || '';
+  document.getElementById('diet-modal').classList.add('open');
+}
+function closeDietModal(e) {
+  if (e && e.target !== document.getElementById('diet-modal')) return;
+  document.getElementById('diet-modal').classList.remove('open');
+}
+function saveDietEdit() {
+  const date = document.getElementById('edit-diet-date').value;
+  const time = document.getElementById('edit-diet-time').value;
+  const arr = DB.get('diet');
+  const idx = arr.findIndex(r => r.date===date && r.time===time);
+  if (idx === -1) return;
+  arr[idx] = {
+    ...arr[idx],
+    slot: document.getElementById('edit-d-slot').value,
+    name: document.getElementById('edit-d-name').value,
+    cal:  Number(document.getElementById('edit-d-cal').value) || 0,
+    prot: Number(document.getElementById('edit-d-prot').value) || 0,
+  };
+  DB.set('diet', arr);
+  document.getElementById('diet-modal').classList.remove('open');
+  toast('✅ 已更新飲食記錄');
+  renderTodayLists();
+  if (document.getElementById('panel-history').classList.contains('on')) renderHistory();
+}
+
+// Register SW
+if('serviceWorker' in navigator) {
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
